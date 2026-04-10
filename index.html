@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PRDTS - Province de Taourirt</title>
+<style>
+:root{
+  --bg:#0a0f1e;--surface:#111827;--surface2:#1a2235;--border:#1e3a5f;
+  --accent:#1d6ffa;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;--purple:#8b5cf6;--cyan:#06b6d4;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#4a6080;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#0d1b3e,#0a0f1e);padding:14px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12px;}
+.hlogo{width:40px;height:40px;background:linear-gradient(135deg,#1d6ffa,#0d47d9);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.htitle h1{font-size:15px;font-weight:700;}
+.htitle p{font-size:11px;color:var(--text2);margin-top:1px;}
+
+/* NAV */
+.nav{display:flex;background:linear-gradient(to bottom,#0d1b3e,#111827);border-bottom:1px solid var(--border);overflow-x:auto;padding:0 12px;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{background:none;border:none;color:var(--text3);padding:11px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.nav-btn.active{color:#60a5fa;border-bottom-color:#1d6ffa;}
+.nav-btn:hover:not(.active){color:var(--text);}
+.nbadge{background:#1d6ffa;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;}
+
+/* TABS */
+.tab{display:none;}.tab.active{display:block;}
+
+/* DASHBOARD */
+.dash{padding:14px;}
+.sec-title{font-size:13px;font-weight:700;color:#60a5fa;margin:14px 0 10px;display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(29,111,250,0.15);}
+.sec-title:first-child{border-top:none;padding-top:0;}
+.sec-sub{font-weight:400;color:var(--text3);font-size:11px;}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+@media(min-width:600px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
+.kpi{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative;overflow:hidden;}
+.kpi.b{border-color:rgba(29,111,250,.4);background:linear-gradient(135deg,rgba(29,111,250,.1),var(--surface));}
+.kpi.g{border-color:rgba(16,185,129,.4);background:linear-gradient(135deg,rgba(16,185,129,.1),var(--surface));}
+.kpi.y{border-color:rgba(245,158,11,.4);background:linear-gradient(135deg,rgba(245,158,11,.1),var(--surface));}
+.kpi.p{border-color:rgba(139,92,246,.4);background:linear-gradient(135deg,rgba(139,92,246,.1),var(--surface));}
+.kpi-ico{font-size:20px;margin-bottom:6px;}
+.kpi-val{font-size:22px;font-weight:800;line-height:1;}
+.kpi-unit{font-size:10px;color:var(--text2);font-weight:600;}
+.kpi-lbl{font-size:10px;color:var(--text3);margin-top:3px;}
+.kpi-chg{font-size:10px;margin-top:5px;}
+.kpi-chg.pos{color:var(--green);}.kpi-chg.neg{color:var(--red);}
+
+/* RATIO CARDS */
+.ratio-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:4px;}
+@media(min-width:500px){.ratio-grid{grid-template-columns:repeat(3,1fr);}}
+.ratio-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.ratio-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.ratio-nums{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.ratio-pct{font-size:24px;font-weight:800;}
+.ratio-detail{font-size:10px;color:var(--text3);text-align:right;line-height:1.4;}
+.ratio-bar{background:var(--surface2);border-radius:4px;height:8px;overflow:hidden;}
+.ratio-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+.ratio-formula{font-size:9px;color:var(--text3);margin-top:5px;font-style:italic;}
+
+/* ANALYSIS CARDS */
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+@media(min-width:600px){.analysis-grid{grid-template-columns:repeat(4,1fr);}}
+.acard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;}
+.ahead{display:flex;align-items:center;gap:7px;margin-bottom:10px;}
+.adot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.aname{font-size:11px;font-weight:700;}
+.anb{font-size:10px;color:var(--text3);}
+.arow{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;padding-bottom:3px;border-bottom:1px solid rgba(30,58,95,.5);}
+.arow:last-of-type{border-bottom:none;}
+.akey{color:var(--text3);}
+.aval{color:var(--text);font-weight:600;}
+.apctrow{display:flex;align-items:center;gap:5px;margin-top:7px;}
+.apctbar{flex:1;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.apctfill{height:100%;border-radius:3px;}
+.apcttxt{font-size:10px;font-weight:700;min-width:35px;text-align:right;}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+@media(max-width:500px){.charts-row{grid-template-columns:1fr;}}
+.chart-card{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:12px;padding:14px;}
+.chart-title{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:10px;}
+.bar-chart{display:flex;flex-direction:column;gap:7px;}
+.bar-row{display:flex;align-items:center;gap:7px;}
+.bar-lbl{font-size:10px;color:var(--text3);width:75px;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar-wrap{flex:1;background:var(--surface2);border-radius:4px;height:17px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:5px;}
+.bar-val{font-size:9px;color:#fff;font-weight:600;}
+.donut-wrap{display:flex;align-items:center;gap:10px;}
+.dlegend{display:flex;flex-direction:column;gap:5px;flex:1;}
+.ditem{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);}
+.ddot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+
+/* RECENT */
+.recent-list{display:flex;flex-direction:column;gap:8px;}
+.ritem{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px;display:flex;align-items:center;gap:9px;}
+.rdot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.rinfo{flex:1;min-width:0;}
+.rtitle{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rsub{font-size:10px;color:var(--text3);margin-top:2px;}
+.rprog{display:flex;align-items:center;gap:5px;}
+.rbar{width:44px;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;}
+.rfill{height:100%;border-radius:2px;}
+.rpct{font-size:10px;color:var(--text2);font-weight:600;}
+
+/* TABLE SECTION */
+.tsec{padding:14px;}
+.tctrl{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.search{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;}
+.search:focus{border-color:var(--accent);}
+.fsel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;color:var(--text);font-size:12px;outline:none;cursor:pointer;}
+.fsel:focus{border-color:var(--accent);}
+.btn-add{background:#1d6ffa;color:#fff;border:none;border-radius:8px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.btn-add:active{opacity:.85;}
+.twrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;}
+table{width:100%;border-collapse:collapse;min-width:700px;}
+thead{background:linear-gradient(to right,#0d1b3e,#111827);}
+th{padding:10px 11px;text-align:left;font-size:11px;font-weight:600;color:#6ba3e0;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:9px 11px;font-size:12px;border-bottom:1px solid rgba(30,58,95,.4);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(29,111,250,.04);}
+.trunc{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;}
+.be{background:rgba(59,130,246,.15);color:#60a5fa;}
+.bs{background:rgba(239,68,68,.15);color:#f87171;}
+.br{background:rgba(245,158,11,.15);color:#fbbf24;}
+.brc{background:rgba(139,92,246,.15);color:#a78bfa;}
+.bel{background:rgba(16,185,129,.15);color:#34d399;}
+.ba{background:rgba(6,182,212,.15);color:#22d3ee;}
+.bp{background:rgba(249,115,22,.15);color:#fb923c;}
+.bi{background:rgba(239,68,68,.12);color:#fca5a5;}
+.bf{background:rgba(139,92,246,.12);color:#c4b5fd;}
+.bc{background:rgba(16,185,129,.12);color:#6ee7b7;}
+.abtn{display:flex;gap:4px;}
+.bedit{background:rgba(59,130,246,.15);color:#60a5fa;border:none;border-radius:5px;padding:4px 8px;font-size:11px;cursor:pointer;}
+.bedit:hover{background:#1d6ffa;color:#fff;}
+.bdel{background:rgba(239,68,68,.15);color:#f87171;border:none;border-radius:5px;padding:4px 8px;font-size:11px;cursor:pointer;}
+.bdel:hover{background:#ef4444;color:#fff;}
+.tcell{display:flex;align-items:center;gap:5px;}
+.tbar{width:38px;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.tfill{height:100%;border-radius:3px;}
+.tpct{font-size:10px;color:var(--text2);font-weight:600;}
+.pag{display:flex;align-items:center;gap:7px;padding:11px 14px;justify-content:center;border-top:1px solid var(--border);flex-wrap:wrap;}
+.pbtn{background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;}
+.pbtn.act{background:#1d6ffa;color:#fff;border-color:#1d6ffa;}
+.pbtn:disabled{opacity:.4;cursor:not-allowed;}
+.pinfo{font-size:11px;color:var(--text3);}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.moverlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;transform:translateY(20px);transition:transform .2s;}
+.moverlay.open .modal{transform:translateY(0);}
+.mhdr{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);}
+.mtitle{font-size:15px;font-weight:700;}
+.mclose{background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.mbody{padding:18px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+@media(max-width:480px){.fgrid{grid-template-columns:1fr;}}
+.fg{display:flex;flex-direction:column;gap:3px;}
+.fg.full{grid-column:1/-1;}
+.flbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;}
+.finp{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 11px;color:var(--text);font-size:13px;outline:none;width:100%;}
+.finp:focus{border-color:#1d6ffa;}
+.facts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+.bcancel{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:8px 18px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;}
+.bsave{background:#1d6ffa;border:none;color:#fff;padding:8px 18px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:11px 15px;font-size:13px;z-index:300;display:flex;align-items:center;gap:7px;transform:translateY(60px);opacity:0;transition:all .3s;max-width:270px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-left:3px solid var(--green);}
+.toast.err{border-left:3px solid var(--red);}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px;color:var(--text3);}
+.eico{font-size:36px;margin-bottom:10px;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="hlogo">🏛️</div>
+  <div class="htitle">
+    <h1>PRDTS — Province de Taourirt</h1>
+    <p>Tableau de bord — Avancement des projets</p>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('dashboard')">📊 Tableau de bord</button>
+  <button class="nav-btn" onclick="switchTab('fdrzm')">📋 FDRZM & INDH <span class="nbadge" id="badge-fdrzm">63</span></button>
+  <button class="nav-btn" onclick="switchTab('cro')">⚡ CRO / AEP <span class="nbadge" id="badge-cro">18</span></button>
+  <button class="nav-btn" onclick="switchTab('education')">🏫 Éducation <span class="nbadge" id="badge-edu">5</span></button>
+  <button class="nav-btn" onclick="switchTab('sante')">🏥 Santé <span class="nbadge" id="badge-sante">6</span></button>
+  <button class="nav-btn" onclick="switchTab('rnc')">🛣️ RNC <span class="nbadge" id="badge-rnc">7</span></button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="moverlay" id="moverlay">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mtitle" id="mtitle">Ajouter</div>
+      <button class="mclose" onclick="closeModal()">×</button>
+    </div>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD TAB -->
+<div class="tab active" id="tab-dashboard">
+  <div class="dash">
+    <div class="sec-title">📊 Indicateurs clés <span class="sec-sub">Tous programmes</span></div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="sec-title">💳 Taux d'exécution financière <span class="sec-sub">FDRZM & INDH</span></div>
+    <div class="ratio-grid" id="ratio-grid"></div>
+
+    <div class="sec-title">📈 Analyse financière par programme <span class="sec-sub">Tous programmes</span></div>
+    <div class="analysis-grid" id="analysis-grid"></div>
+
+    <div class="sec-title">📉 Répartition par secteur <span class="sec-sub">FDRZM & INDH</span></div>
+    <div class="charts-row">
+      <div class="chart-card"><div class="chart-title">Projets par secteur</div><div class="bar-chart" id="sector-chart"></div></div>
+      <div class="chart-card"><div class="chart-title">Source de financement</div><div class="donut-wrap" id="finance-chart"></div></div>
+    </div>
+
+    <div class="sec-title">🕐 Derniers projets <span class="sec-sub">FDRZM & INDH</span></div>
+    <div class="recent-list" id="recent-list"></div>
+  </div>
+</div>
+
+<!-- FDRZM TAB -->
+<div class="tab" id="tab-fdrzm">
+  <div class="tsec">
+    <div class="tctrl">
+      <input class="search" id="s-fdrzm" placeholder="🔍 Rechercher..." oninput="renderT('fdrzm')">
+      <select class="fsel" id="f-fdrzm-sec" onchange="renderT('fdrzm')"><option value="">Tous secteurs</option></select>
+      <select class="fsel" id="f-fdrzm-an" onchange="renderT('fdrzm')"><option value="">Toutes années</option></select>
+      <button class="btn-add" onclick="openAdd('fdrzm')">+ Ajouter</button>
+    </div>
+    <div class="twrap">
+      <table><thead><tr>
+        <th>Commune</th><th>Intitulé</th><th>Secteur</th><th>Année</th><th>Source</th><th>Coût</th><th>Délégués</th><th>Engagés</th><th>Émis</th><th>Taux</th><th>Actions</th>
+      </tr></thead><tbody id="tbody-fdrzm"></tbody></table>
+    </div>
+    <div class="pag" id="pag-fdrzm"></div>
+  </div>
+</div>
+
+<!-- CRO TAB -->
+<div class="tab" id="tab-cro">
+  <div class="tsec">
+    <div class="tctrl">
+      <input class="search" id="s-cro" placeholder="🔍 Rechercher..." oninput="renderT('cro')">
+      <select class="fsel" id="f-cro-sec" onchange="renderT('cro')"><option value="">Tous secteurs</option></select>
+      <button class="btn-add" onclick="openAdd('cro')">+ Ajouter</button>
+    </div>
+    <div class="twrap">
+      <table><thead><tr>
+        <th>Commune</th><th>Localité</th><th>Intitulé</th><th>Secteur</th><th>Année</th><th>Coût (KDH)</th><th>Bénéficiaires</th><th>Taux</th><th>Actions</th>
+      </tr></thead><tbody id="tbody-cro"></tbody></table>
+    </div>
+    <div class="pag" id="pag-cro"></div>
+  </div>
+</div>
+
+<!-- EDUCATION TAB -->
+<div class="tab" id="tab-education">
+  <div class="tsec">
+    <div class="tctrl">
+      <input class="search" id="s-education" placeholder="🔍 Rechercher..." oninput="renderT('education')">
+      <button class="btn-add" onclick="openAdd('education')">+ Ajouter</button>
+    </div>
+    <div class="twrap">
+      <table><thead><tr>
+        <th>Commune</th><th>Intitulé</th><th>Estimation initiale</th><th>Coût global</th><th>Différence</th><th>État</th><th>Actions</th>
+      </tr></thead><tbody id="tbody-education"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- SANTE TAB -->
+<div class="tab" id="tab-sante">
+  <div class="tsec">
+    <div class="tctrl">
+      <input class="search" id="s-sante" placeholder="🔍 Rechercher..." oninput="renderT('sante')">
+      <button class="btn-add" onclick="openAdd('sante')">+ Ajouter</button>
+    </div>
+    <div class="twrap">
+      <table><thead><tr>
+        <th>Année</th><th>Commune</th><th>Intitulé</th><th>Estimation initiale</th><th>Coût global</th><th>Différence</th><th>État</th><th>Actions</th>
+      </tr></thead><tbody id="tbody-sante"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- RNC TAB -->
+<div class="tab" id="tab-rnc">
+  <div class="tsec">
+    <div class="tctrl">
+      <input class="search" id="s-rnc" placeholder="🔍 Rechercher..." oninput="renderT('rnc')">
+      <button class="btn-add" onclick="openAdd('rnc')">+ Ajouter</button>
+    </div>
+    <div class="twrap">
+      <table><thead><tr>
+        <th>Année</th><th>Intitulé</th><th>Estimation initiale</th><th>Coût global</th><th>Différence</th><th>État</th><th>Actions</th>
+      </tr></thead><tbody id="tbody-rnc"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const DB = {
+  fdrzm_indh: [{"commune":"Ahl Oued Za","intitule":"achat minibus pour transport scolaire pour l'école communautaire","secteur":"Education","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"1942989.64","credits_delegues":"1942989.64","credits_engages":"1942989.64","credits_emis":"1942989.64","date_demarrage":"2018-07-24","marche_no":"22/2017","date_fin":"2017-07-28","taux_avancement":"1","observations":"5200000"},{"commune":"Sidi Lahcen","intitule":"Acquisition d'un minibus de transport scolaire ","secteur":"Education","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-25","marche_no":"","date_fin":"2017-07-29","taux_avancement":"1","observations":""},{"commune":"Machraa Hammadi","intitule":"Acquisition d'un minibus de transport scolaire ","secteur":"Education","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-26","marche_no":"","date_fin":"2017-07-30","taux_avancement":"1","observations":""},{"commune":"Ahl Oued Za","intitule":"Acquisition d'un véhicule tout terrain équipé (unité mobile)","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-27","marche_no":"","date_fin":"2017-07-31","taux_avancement":"1","observations":""},{"commune":"Cercle El Aïoun","intitule":"Acquisition d'un fourgon mortuaire","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-28","marche_no":"","date_fin":"2017-08-01","taux_avancement":"1","observations":""},{"commune":"El Ateuf","intitule":"Acquisition d'un véhicule tout terrain équipé (unité mobile)","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"2831588.77","credits_delegues":"2831588.77","credits_engages":"2831588.77","credits_emis":"2831588.77","date_demarrage":"2018-07-24","marche_no":"21/2017","date_fin":"2017-07-28","taux_avancement":"1","observations":""},{"commune":"Melg El Ouidane","intitule":"Acquisition d'un véhicule tout terrain équipé (unité mobile)","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-25","marche_no":"","date_fin":"2017-07-29","taux_avancement":"1","observations":""},{"commune":"Sidi Lahcen","intitule":"Acquisition d'un véhicule tout terrain équipé (unité mobile)","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-26","marche_no":"","date_fin":"2017-07-30","taux_avancement":"1","observations":""},{"commune":"Sidi Lahcen","intitule":"Acquisition d'une ambulance","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-27","marche_no":"","date_fin":"2017-07-31","taux_avancement":"1","observations":""},{"commune":"Machraa Hammadi","intitule":"Acquisition d'un véhicule tout terrain équipé (unité mobile)","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-28","marche_no":"","date_fin":"2017-08-01","taux_avancement":"1","observations":""},{"commune":"Mestegmer","intitule":"Acquisition d'un véhicule tout terrain équipé (unité mobile)","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-29","marche_no":"","date_fin":"2017-08-02","taux_avancement":"1","observations":""},{"commune":"Ain Lahjer","intitule":"Acquisition d'un véhicule tout terrain équipé (unité mobile)","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"2018-07-30","marche_no":"","date_fin":"2017-08-03","taux_avancement":"1","observations":""},{"commune":"Sidi Ali Belkacem","intitule":"Aménagement de la piste khlifite  sur 2,37 km ","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"DPA Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"1600000","credits_delegues":"1256259","credits_engages":"1256259","credits_emis":"1256259","date_demarrage":"2018-01-03","marche_no":",,","date_fin":"2018-07-18","taux_avancement":"1","observations":""},{"commune":"Tancherfi","intitule":"Aménagement de la piste reliant la RP 6007 vers Kahf darghal sur 4,33 km","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"DPA Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"2969000","credits_delegues":"2532144.96","credits_engages":"2532144.96","credits_emis":"2532144.96","date_demarrage":"2018-01-05","marche_no":",,","date_fin":"2023-10-18","taux_avancement":"1","observations":""},{"commune":"Tancherfi","intitule":"Aménagement de la piste reliant la RP6005 à  ouled Moussa sur 7,07 km","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"DPA Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"3000000","credits_delegues":"3182175.12","credits_engages":"3182175.12","credits_emis":"3182175.12","date_demarrage":"2018-01-12","marche_no":",,","date_fin":"2023-10-10","taux_avancement":"1","observations":""},{"commune":"Tancherfi","intitule":"Aménagement de la piste reliant la RP 6003 vers Timoidiline sur 4 km","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"DPA Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"5062000","credits_delegues":"3453861.6","credits_engages":"3453861.6","credits_emis":"3453861.6","date_demarrage":"2018-01-05","marche_no":",,","date_fin":"2018-10-23","taux_avancement":"1","observations":""},{"commune":"Mestegmer","intitule":"construction de la route Hasi Sedra ","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"DPETL Taourirt","source_financement":"FDRZM","cout":"10469000","credits_delegues":"9684839.67","credits_engages":"9684839.67","credits_emis":"9684839.67","date_demarrage":"2019-02-25","marche_no":"47/2018","date_fin":"2020-07-28","taux_avancement":"1","observations":"ok"},{"commune":"Tancherfi-Sidi Ali Belkacem","intitule":"l'assistance technique pour la supervision, le suivi et le contrôle des travaux d'aménagement des pistes rurales dans la zone d'action de la Direction Provinciale de l'Agriculture de Taourirt.","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"DPA Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"600000","credits_delegues":"512645.18","credits_engages":"512645.18","credits_emis":"512645.18","date_demarrage":"","marche_no":",,","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Machraa Hammadi","intitule":"étude d'élargissement et de renforcement de la RP6046 du PK30+000 au PK72+000 sur 40km","secteur":"Routes classées RC","annee":"2017","maitre_ouvrage":"DPETL Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"900000","credits_delegues":"900000","credits_engages":"449617.92","credits_emis":"419874.41","date_demarrage":"","marche_no":",,","date_fin":"","taux_avancement":"","observations":""},{"commune":"Melg El Ouidane-Machraa Hammadi","intitule":"Réalisation des études d'exécution et assistance technique  des travaux d'aménagement des pistes en milieu rural –Province de Taourirt-","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"220896","credits_delegues":"168678.93","credits_engages":"168678.93","credits_emis":"168678.93","date_demarrage":"","marche_no":"22/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"Ahl Oued Za-Machraa Hammadi","intitule":"Réalisation des études d'exécution et assistance technique  des travaux d'aménagement des pistes en milieu rural –Province de Taourirt-","secteur":"Routes non classées RNC","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"411140.7","credits_delegues":"373525.21","credits_engages":"373525.21","credits_emis":"373525.21","date_demarrage":"","marche_no":"38/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"Sidi Ali Belkacem","intitule":"Etude architecturale et suivi des travaux de construction d'un collège et Internat au chef-lieu de la commune de Sidi Ali Belkacem -Province de Taourirt","secteur":"Education","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"903571.98","credits_delegues":"903571.98","credits_engages":"903571.98","credits_emis":"903571.9800000001","date_demarrage":"","marche_no":"40/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"Sidi Ali Belkacem","intitule":"Etude technique et suivi des travaux de construction d'un Collège et Internat au chef-lieu de la commune de Sidi Ali Belkacem - Province de Taourirt ","secteur":"Education","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"318240","credits_delegues":"311405.89","credits_engages":"311405.89","credits_emis":"311405.89","date_demarrage":"","marche_no":"20/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"Sidi Ali Belkacem","intitule":"Contrôle technique des études et  des travaux de construction d'un collège et Internat au chef-lieu de la commune de Sidi Ali Belkacem-Province de Taourirt","secteur":"Education","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"90900","credits_delegues":"90000","credits_engages":"90000","credits_emis":"90000","date_demarrage":"","marche_no":"39/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"ain Lahjer-Gteter","intitule":"étude architecturale et suivi des travaux de :- Construction d'un centre de santé rural et de Logements de fonction à Sidi Moussa commune Ain Lahjer- Construction de Logements de fonction à Sidi Chafi Commune Gteter-Province de Taourirt.","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"124861.45","credits_delegues":"121143.56","credits_engages":"121143.56","credits_emis":"114843.18","date_demarrage":"","marche_no":"41/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"ain Lahjer-Gteter","intitule":"Etude technique et suivi des travaux : - construction d'un centre de sante rural et logement de fonction à Sidi Moussa commune Ain Lahjer  construction de logement de fonction à Sidi Chafi commune Gteter","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"83616","credits_delegues":"75413.44","credits_engages":"75413.44","credits_emis":"75413.44","date_demarrage":"","marche_no":"19/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"ain Lahjer-Gteter","intitule":"Contrôle technique des études et  des travaux de :- Construction d'un centre de santé rural et de Logements de fonction à Sidi Moussa commune AinLahjer- Construction de Logements de fonction à Sidi Chafi Commune Gteter-Province de Taourirt.","secteur":"Santé","annee":"2017","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"24240","credits_delegues":"22272","credits_engages":"22272","credits_emis":"22272","date_demarrage":"","marche_no":"37/2017","date_fin":"","taux_avancement":"1","observations":"ok"},{"commune":"Machraa Hammadi","intitule":"étude, assistance technique et contrôle des travaux d'élargissement et renforcement de la RR603 du PK15+000 au PK37+000","secteur":"Routes classées RC","annee":"2018","maitre_ouvrage":"DPETL Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"600000","credits_delegues":"0","credits_engages":"189326.52","credits_emis":"158940","date_demarrage":"","marche_no":",,","date_fin":"","taux_avancement":"","observations":""},{"commune":"Machraa Hammadi","intitule":"Construction de radiers sur oued laksoub au niveau du lieu sidi oukba","secteur":"Routes non classées RNC","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"484431","credits_delegues":"629099.0900000001","credits_engages":"629099.0900000001","credits_emis":"629099.09","date_demarrage":"2018-12-06","marche_no":"23/2018","date_fin":"2019-04-26","taux_avancement":"1","observations":"Réception provisoire: 26/04/2019"},{"commune":"Melg El Ouidane","intitule":" Aménagement piste Od Zerrouk et Od Kerroum","secteur":"Routes non classées RNC","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"1530480","credits_delegues":"3071135.63","credits_engages":"3071135.63","credits_emis":"3071135.63","date_demarrage":"2018-09-28","marche_no":"8/2018","date_fin":"2019-07-16","taux_avancement":"1","observations":"Réception provisoire: 16/07/2019"},{"commune":"Melg El Ouidane","intitule":"Aménagement piste Tayara ","secteur":"Routes non classées RNC","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"2336974","credits_delegues":"3090968.53","credits_engages":"3090968.53","credits_emis":"3090968.53","date_demarrage":"2018-12-06","marche_no":"24/2018","date_fin":"2019-12-26","taux_avancement":"1","observations":""},{"commune":"Ahl Oued Za","intitule":"Construction de la route reliant route barrage laghrass et l'école communautaire a Abida beni chbel de 06 km","secteur":"Routes non classées RNC","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"3121802","credits_delegues":"6324384.23","credits_engages":"6324384.23","credits_emis":"6324384.23","date_demarrage":"2019-01-10","marche_no":"42/2018","date_fin":"2020-06-11","taux_avancement":"1","observations":"ok"},{"commune":"Sidi Ali Belkacem","intitule":"Construction d'un collège avec internat  au chef lieu de la Commune  ","secteur":"Education","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"18071949","credits_delegues":"20321820.64","credits_engages":"20321820.64","credits_emis":"20321820.64","date_demarrage":"2019-01-02","marche_no":"34/2018","date_fin":"2020-07-10","taux_avancement":"1","observations":"ok"},{"commune":"Ain Lahjer","intitule":"construction d'un centre de sante rural niveau1 à sidi moussa et 2 logements  de fonction ","secteur":"Santé","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"2609364","credits_delegues":"2600074.33","credits_engages":"2600074.33","credits_emis":"2600074.33","date_demarrage":"2019-04-29","marche_no":"3/2019","date_fin":"12/4/2021","taux_avancement":"1","observations":""},{"commune":"Gteter","intitule":"construction de deux  Logements de fonction","secteur":"Santé","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"400000","credits_delegues":"346852.08","credits_engages":"346852.08","credits_emis":"346852.08","date_demarrage":"2018-10-26","marche_no":"16/2018","date_fin":"2019-07-05","taux_avancement":"1","observations":"Réception provisoire: 05/07/2019"},{"commune":"El Ateuf","intitule":"aménagement de la piste Rokn (tranche additionnelle) ","secteur":"Routes non classées RNC","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"0","credits_delegues":"0","credits_engages":"","credits_emis":"","date_demarrage":"","marche_no":",,","date_fin":"","taux_avancement":"","observations":"les 5 projets des années 2018 et 2019 font l'objet d'un seul marché"},{"commune":"Sidi Ali Belkacem","intitule":"Aménagement piste Ouled chriff  Sur 04 km ","secteur":"Routes non classées RNC","annee":"2018","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"0","credits_delegues":"0","credits_engages":"","credits_emis":"","date_demarrage":"","marche_no":",,","date_fin":"","taux_avancement":"","observations":""},{"commune":"Machraa Hammadi","intitule":"Assistance technique à la maîtrise d œuvre pour le contrôle et suivi  des travaux d elargissement et de renforcement de la RR603","secteur":"Routes classées RC","annee":"2019","maitre_ouvrage":"DPETL Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"600000","credits_delegues":"600000","credits_engages":"558247.2","credits_emis":"489669.6","date_demarrage":"","marche_no":"","date_fin":"","taux_avancement":"","observations":""},{"commune":"Machraa Hammadi","intitule":"Elargissement et renforcement de la RR603 du pk15+000 au PK37+000 (2ème Tranche)","secteur":"Routes classées RC","annee":"2019","maitre_ouvrage":"DPETL Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"43000000","credits_delegues":"54464840","credits_engages":"54459953.79","credits_emis":"47211281.38","date_demarrage":"2020-01-01","marche_no":",,","date_fin":"","taux_avancement":"1","observations":"marché relancé sur la totalité de la section"},{"commune":"Ahl Oued Za","intitule":"Aménagement  piste reliant la route Taourirt tancherfi  à labghaghta  via  talmest ","secteur":"Routes non classées RNC","annee":"2019","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"6980000","credits_delegues":"5525097.42","credits_engages":"5525097.42","credits_emis":"5525097.42","date_demarrage":"2019-06-13","marche_no":"9/2019","date_fin":"2019-12-13","taux_avancement":"1","observations":""},{"commune":"Gteter","intitule":"Construction de piste à partir de la RP 6046 à Oued  Arsaf ","secteur":"Routes non classées RNC","annee":"2019","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"2100000","credits_delegues":"1940906.2","credits_engages":"1940906.2","credits_emis":"1940906.2","date_demarrage":"2019-12-20","marche_no":"54/2019","date_fin":"2020-06-19","taux_avancement":"1","observations":""},{"commune":"Sidi Lahcen","intitule":"Aménagement de la piste menant au douar Aioune Dhagna à partir du Souk Béni Ouijguel (1er Tranche)","secteur":"Routes non classées RNC","annee":"2019","maitre_ouvrage":"DPA Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"5340000","credits_delegues":"4981359.6","credits_engages":"4981359.6","credits_emis":"3938460.27","date_demarrage":"2020-01-03","marche_no":"1/2019","date_fin":"2021-01-02","taux_avancement":"1","observations":""},{"commune":"Melg El Ouidane","intitule":"construction  d'Internat type I1 à Melg El Ouidane centre Commune Melg El Ouidane ","secteur":"Education","annee":"2019","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"5500000","credits_delegues":"5408590.359999999","credits_engages":"5408590.359999999","credits_emis":"5408590.359999999","date_demarrage":"2020-02-05","marche_no":"72/2019","date_fin":"2021-02-11","taux_avancement":"1","observations":""},{"commune":"El Ateuf - Oueled Mhamed","intitule":"Construction d'un collège avec internat au centre El Ateuf Ouled Mhamed","secteur":"Education","annee":"2020","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"13712000","credits_delegues":"19721656.75","credits_engages":"19721656.75","credits_emis":"19721656.75","date_demarrage":"","marche_no":"32/2020","date_fin":"2022-03-11","taux_avancement":"1","observations":""},{"commune":"Sidi Lahcen","intitule":"Construction d'un dispensaire rural avec un logement de fonction à douar bni ouijguel commune Sidi Lahcen","secteur":"Santé","annee":"2020","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"1343000","credits_delegues":"1119676.6600000001","credits_engages":"1119676.66","credits_emis":"1119676.6600000001","date_demarrage":"","marche_no":"25/2020","date_fin":"2021-08-23","taux_avancement":"1","observations":""},{"commune":"Ain Lahjer","intitule":"Travaux d'aménagement de la route reliant route Jerada et route Boujtat par Eddir (1ère tranche)","secteur":"Routes non classées RNC","annee":"2020","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"3124000","credits_delegues":"3844135.26","credits_engages":"3844135.26","credits_emis":"3844135.26","date_demarrage":"","marche_no":"23/2020","date_fin":"2021-05-31","taux_avancement":"1","observations":""},{"commune":"Gteter","intitule":"Etude Technique et suivi des travaux de construction  d'un collège avec internat au centre  Sidi Chafi à la commune Gteter","secteur":"Education","annee":"2021","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"241000","credits_delegues":"238080","credits_engages":"238080","credits_emis":"238080","date_demarrage":"","marche_no":"5/2021","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Sidi Ali Belkacem","intitule":"Etude Technique et suivi des travaux de construction d'un centre de santé rural niveau 1 et deux logements de fonction à Foum El Oued","secteur":"Santé","annee":"2021","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"90000","credits_delegues":"86846.4","credits_engages":"86846.4","credits_emis":"86846.4","date_demarrage":"","marche_no":"19/2021","date_fin":"","taux_avancement":"0.75","observations":""},{"commune":"Sidi Ali Belkacem","intitule":"travaux de construction d'un centre de santé rural niveau 1 et deux logements de fonction à Foum El Oued","secteur":"Santé","annee":"2021","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"2400000","credits_delegues":"1982477.77","credits_engages":"1982477.77","credits_emis":"1982477.77","date_demarrage":"2022-05-09","marche_no":"5/2022","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Tancherfi","intitule":"travaux de constructiond'un collège+lycée type C2L1 avec internat Type I2 au centre Lakhmis","secteur":"Education","annee":"2022","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"18433000","credits_delegues":"23103804.33","credits_engages":"23103804.33","credits_emis":"23103804.33","date_demarrage":"2022-12-02","marche_no":"38/2022","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Ahl Oued Za","intitule":"travaux de  construction d'un dispensaire rural avec un logement de fonction à Beni Koulal","secteur":"Santé","annee":"2022","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"1400000","credits_delegues":"1130642.71","credits_engages":"1130642.71","credits_emis":"1130642.71","date_demarrage":"2022-05-11","marche_no":"2/2022","date_fin":"","taux_avancement":"1","observations":"O.P le 26/01/2022"},{"commune":"Tancherfi","intitule":"Electrification du douar Irgane","secteur":"Electrification","annee":"2022","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"1500000","credits_delegues":"1955152.1","credits_engages":"1955152.1","credits_emis":"1955152.1","date_demarrage":"","marche_no":"39/2022","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Gteter","intitule":"Extension du réseau d'électrification du douar Ghafoula","secteur":"Electrification","annee":"2022","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"1624000","credits_delegues":"1641665.99","credits_engages":"1641665.99","credits_emis":"1641665.99","date_demarrage":"","marche_no":"35/2022","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Sidi Ali Belkacem","intitule":"Construction de la piste reliant la route N°6052 et le centre de la commune de Sidi Ali Belkacem","secteur":"Routes non classées RNC","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"7000000","credits_delegues":"6997475.52","credits_engages":"6997475.52","credits_emis":"6184265.56","date_demarrage":"","marche_no":"23/2023","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Sidi Lahcen","intitule":"Construction de la piste reliant la RR608 et Douar Bni Maala","secteur":"Routes non classées RNC","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"10000000","credits_delegues":"16254378","credits_engages":"16254378","credits_emis":"13380615.34","date_demarrage":"","marche_no":"42/2023","date_fin":"","taux_avancement":"0.9","observations":""},{"commune":"Gteter","intitule":"Construction de la route reliant la RN19 et Lahmassis passant par Oueled ben Saha","secteur":"Routes non classées RNC","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"4500000","credits_delegues":"5326932.48","credits_engages":"5326932.48","credits_emis":"380601.25","date_demarrage":"","marche_no":"20/2023","date_fin":"","taux_avancement":"0.4","observations":""},{"commune":"Ahl Oued Za","intitule":"Construction et revêtement de la piste reliant Ousraf à Bni Maala","secteur":"Routes non classées RNC","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"2700000","credits_delegues":"3478334.88","credits_engages":"3478334.88","credits_emis":"3069575.08","date_demarrage":"","marche_no":"19/2023","date_fin":"","taux_avancement":"0.9","observations":""},{"commune":"Melg El Ouidane","intitule":"construction de la route non-classée  Zarga","secteur":"Routes non classées RNC","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"4700000","credits_delegues":"6983559.84","credits_engages":"6983559.84","credits_emis":"6094908.09","date_demarrage":"","marche_no":"24/2023","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Tancherfi","intitule":"construction de la route reliant la RP 6005 à la  RP 603 par Khattiyine","secteur":"Routes non classées RNC","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"6000000","credits_delegues":"7847769.36","credits_engages":"7847769.36","credits_emis":"6966268.75","date_demarrage":"","marche_no":"21/2023","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Sidi Lahcen / sidi Ali Bellkacem","intitule":"Travaux de construction de la RP6003 du PK 0+000 au PK 40+000 (1ere  Tranche)","secteur":"Routes classées RC","annee":"2023","maitre_ouvrage":"DPETL Taourirt","maitre_delegue":"","source_financement":"FDRZM","cout":"19300000","credits_delegues":"21267000","credits_engages":"21265412.8","credits_emis":"2450260","date_demarrage":"","marche_no":",,","date_fin":"","taux_avancement":"","observations":""},{"commune":"Gteter","intitule":"Electrification des douars Sehb Laghzal, Rbaha et Ouled Slimane à la CT Gteter","secteur":"Electrification","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"703950","credits_delegues":"714241.87","credits_engages":"714241.87","credits_emis":"714241.87","date_demarrage":"","marche_no":"8/2023","date_fin":"","taux_avancement":"1","observations":""},{"commune":"Ouled Mhamed","intitule":"Equipement d'un forage en énergie solaire à Karn Aaziate","secteur":"AEP","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"200000","credits_delegues":"107805.64","credits_engages":"107805.64","credits_emis":"107805.64","date_demarrage":"","marche_no":"27/2023","date_fin":"","taux_avancement":"0","observations":""},{"commune":"Sidi Lahcen","intitule":"Construction de sanitaires au centre Sidi Lahcen","secteur":"Santé","annee":"2023","maitre_ouvrage":"Province de Taourirt","maitre_delegue":"","source_financement":"INDH","cout":"120000","credits_delegues":"0","credits_engages":"0","credits_emis":"0","date_demarrage":"","marche_no":"","date_fin":"","taux_avancement":"0","observations":""}],
+  cro_aep_electricite: [{"commune":"Sidi Ali Belkacem","localite":"AIN ICHRAFENE","intitule":"Electrification du village AIN ICHRAFENE","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"220","source_financement":"Cofinancement","cout_kdh":"1563","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Ain Lehjer","localite":"MAKDAD","intitule":"Electrification MT/BT du village MAKDAD","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"225","source_financement":"Cofinancement","cout_kdh":"1858","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Sidi Lahsen","localite":"CHOUIHIA","intitule":"Electrification MT/BT du village CHOUIHIA","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"135","source_financement":"Cofinancement","cout_kdh":"1341","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Ain Lehjer","localite":"LAAMOUR OULAD BOUCHAREB","intitule":"Electrification MT/BT du village LAAMOUR OULAD BOUCHAREB","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"115","source_financement":"Cofinancement","cout_kdh":"1090","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Ain Lehjer","localite":"TGHANIMT EXTENSION","intitule":"Electrification BT du village TGHANIMT","consistance":"Extension du réseau BT","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"130","source_financement":"Cofinancement","cout_kdh":"1260","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Ain Lehjer","localite":"SIDI MOUSSA","intitule":"Electrification MT/BT du village SIDI MOUSSA","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"220","source_financement":"Cofinancement","cout_kdh":"2169","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Sidi Ali Belkacem","localite":"AIN LAKBIRA","intitule":"Electrification MT/BT du village AIN LAKBIRA","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"65","source_financement":"Cofinancement","cout_kdh":"603","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Mestegmer","localite":"OULED KHLIFA LHASHAS","intitule":"Electrification MT/BT OULED KHLIFA LHASHAS","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"115","source_financement":"Cofinancement","cout_kdh":"1194","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Ain Lehjer","localite":"BOULAJRAF","intitule":"Electrification MT/BT du village BOULAJRAF","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"126","source_financement":"Cofinancement","cout_kdh":"1271","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Ain Lehjer","localite":"TANORAT BOUAMICH","intitule":"Electrification MT/BT du village TANORAT BOUAMICH","consistance":"Electrification MT/BT des villages","secteur":"Electricité","annee":"2018","maitre_ouvrage":"ONEE-BE","nb_beneficiaires":"180","source_financement":"Cofinancement","cout_kdh":"2229","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Melg El Ouidane","localite":"Ouled Ali centre","intitule":"Extension du réseau d'AEP et réalisation des branchements individuels","consistance":"AEP par Branchement individuel","secteur":"AEP","annee":"2018","maitre_ouvrage":"ONEE-BO","nb_beneficiaires":"1000","source_financement":"Cofinancement","cout_kdh":"2000","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Melg El Ouidane","localite":"Ouled Zayed","intitule":"AEP par BI du douar Od Zayed","consistance":"","secteur":"AEP","annee":"2017","maitre_ouvrage":"ONEE-BO","nb_beneficiaires":"365","source_financement":"Cofinancement","cout_kdh":"1100","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Ahl Oued Za","localite":"OULED LAAMOURI ; OULED HAMMOU","intitule":"AEP par BI des douars de la commune","consistance":"","secteur":"AEP","annee":"2019","maitre_ouvrage":"ONEE-BO","nb_beneficiaires":"2197","source_financement":"Cofinancement","cout_kdh":"3200","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""},{"commune":"Mestegmer","localite":"douar Aghlal el Kharrouba","intitule":"Construction Pistes reliant la RP6003 aux douars aghlal El Kharrouba et El Mizab","consistance":"Construction de Pistes","secteur":"Routes, Pistes et OA","annee":"2018","maitre_ouvrage":"CRO","nb_beneficiaires":"","source_financement":"CRO","cout_kdh":"10771.13","credits_delegues":"10771.13","credits_engages":"10771.13","credits_emis":"8616.9","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"1","observations":""},{"commune":"Sidi Ali Belkacem","localite":"douar Sellaouit","intitule":"Construction d'une piste d'accès à douar Sellaouit","consistance":"Construction de Pistes","secteur":"Routes, Pistes et OA","annee":"2017","maitre_ouvrage":"CRO","nb_beneficiaires":"","source_financement":"CRO","cout_kdh":"4458.31","credits_delegues":"4458.31","credits_engages":"4458.31","credits_emis":"2674.99","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"1","observations":""},{"commune":"Ahl Oued Za","localite":"douar ouled abdou","intitule":"Construction Accès douar Ouled Abdou","consistance":"Construction de Pistes","secteur":"Routes, Pistes et OA","annee":"2017","maitre_ouvrage":"CRO","nb_beneficiaires":"","source_financement":"CRO","cout_kdh":"2139.32","credits_delegues":"2139.32","credits_engages":"2139.32","credits_emis":"1711.45","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"1","observations":""},{"commune":"Sidi Ali Belkacem","localite":"","intitule":"Piste d'accès douar ras laouad","consistance":"","secteur":"Routes, Pistes et OA","annee":"2019","maitre_ouvrage":"CRO","nb_beneficiaires":"","source_financement":"CRO","cout_kdh":"2058.63","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":"OP LE 30/04/2019"},{"commune":"Tancherfi;Ahl Oued Za;Sidi Ali Belkacem","localite":"","intitule":"AEP dans la province de Taourirt","consistance":"","secteur":"AEP","annee":"2019","maitre_ouvrage":"CRO","nb_beneficiaires":"","source_financement":"CRO","cout_kdh":"10890","credits_delegues":"","credits_engages":"","credits_emis":"","date_demarrage":"","date_fin":"","statut":"","taux_avancement":"","observations":""}],
+  education: [{"commune":"Sidi Ali Belkacem","intitule":"Construction d'un collège avec internat  au chef lieu de la Commune de Sidi Ali Belkacem","estimation_initiale":"19971949","cout_global":"21922082.67","difference":"1950133.67","etat_avancement":"projet opérationnel"},{"commune":"Melg El Ouidane","intitule":"Construction d'Internat type I1 à Melg El Ouidane centre Commune Melg El Ouidane","estimation_initiale":"6500000","cout_global":"5839719.81","difference":"-660280.19","etat_avancement":"projet opérationnel"},{"commune":"El Ateuf - Ouled Mhamed","intitule":"Construction d'un collège avec internat au centre El Ateuf Ouled Mhamed","estimation_initiale":"16500000","cout_global":"20977416.81","difference":"4477416.81","etat_avancement":"projet opérationnel"},{"commune":"Gteter","intitule":"Construction  d'un collège avec internat au centre  Sidi Chafi à la commune Gteter","estimation_initiale":"15750000","cout_global":"19515579.2","difference":"3765579.2","etat_avancement":"projet opérationnel"},{"commune":"Tancherfi","intitule":"Construction d'un collège+lycée type C2L1 avec internat Type I2 au centre Lakhmis","estimation_initiale":"19000000","cout_global":"26563173.82","difference":"7563173.82","etat_avancement":"projet opérationnel"}],
+  sante: [{"annee":"2018","commune":"Ain Lahjer","intitule":"construction d'un centre de sante rural niveau1 à sidi moussa et 2 logements  de fonction ","estimation_initiale":"2909364","cout_global":"2922096.41","difference":"12732.41","etat_avancement":"projet opérationnel"},{"annee":"2018","commune":"Gteter","intitule":"construction de deux  Logements de fonction","estimation_initiale":"400000","cout_global":"346852.08","difference":"-53147.92","etat_avancement":"projet opérationnel"},{"annee":"2019","commune":"Sidi Ali Belkacem","intitule":"Construction d'un dispensaire rural à douar Tanezarte avec un logement de fonction","estimation_initiale":"1600000","cout_global":"1156984.18","difference":"-443015.82","etat_avancement":"projet opérationnel"},{"annee":"2020","commune":"Sidi Lahcen","intitule":"Construction d'un dispensaire rural avec un logement de fonction à douar bni ouijguel","estimation_initiale":"1600000","cout_global":"1294586.62","difference":"-305413.38","etat_avancement":"projet opérationnel"},{"annee":"2021","commune":"Sidi Ali Belkacem","intitule":"construction d'un centre de santé rural niveau 1 et deux logements de fonction à Foum El Oued","estimation_initiale":"2600000","cout_global":"2412407.17","difference":"-187592.83","etat_avancement":"projet opérationnel"},{"annee":"2022","commune":"Ahl Oued Za","intitule":"construction d'un dispensaire rural avec un logement de fonction à Beni Koulal","estimation_initiale":"1500000","cout_global":"1248552.65","difference":"-251447.35","etat_avancement":"projet opérationnel"}],
+  rnc: [{"annee":"2017","intitule":"5 projets","estimation_initiale":"23100000","cout_global":"20938284.53","difference":"-2161715.47","etat_avancement":"projet opérationnel"},{"annee":"2018","intitule":"4 projets","estimation_initiale":"7473687","cout_global":"13289151.82","difference":"5815464.82","etat_avancement":"projet opérationnel"},{"annee":"2019","intitule":"4 projets","estimation_initiale":"21820000","cout_global":"18890063.58","difference":"-2929936.42","etat_avancement":"projet opérationnel"},{"annee":"2020","intitule":"0 projets","estimation_initiale":"0","cout_global":"0","difference":"0","etat_avancement":"projet opérationnel"},{"annee":"2021","intitule":"0 projets","estimation_initiale":"0","cout_global":"0","difference":"0","etat_avancement":"projet opérationnel"},{"annee":"2022","intitule":"0 projets","estimation_initiale":"0","cout_global":"","difference":"0","etat_avancement":""},{"annee":"2023","intitule":"6 projets","estimation_initiale":"35063000","cout_global":"47894094.96","difference":"12831094.96","etat_avancement":"projet opérationnel"}]
+};
+
+// ===== SHEET MAP =====
+const SMAP={fdrzm:'fdrzm_indh',cro:'cro_aep_electricite',education:'education',sante:'sante',rnc:'rnc'};
+const state={fdrzm:{page:1,pp:15},cro:{page:1,pp:15}};
+
+// ===== FORMAT =====
+function fmtM(n){
+  const v=parseFloat(n);
+  if(isNaN(v)||v===0) return '—';
+  if(Math.abs(v)>=1e9) return (v/1e9).toFixed(2)+' Md';
+  if(Math.abs(v)>=1e6) return (v/1e6).toFixed(3)+' M';
+  if(Math.abs(v)>=1e3) return (v/1e3).toFixed(1)+' K';
+  return v.toFixed(0);
+}
+function fmtN(n){
+  const v=parseFloat(n);
+  if(isNaN(v)||v===0) return '—';
+  return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v)+' DH';
+}
+
+// ===== SECTOR BADGE =====
+function sB(s){
+  const m={'Education':'be','Santé':'bs','Routes non classées RNC':'br','Routes classées RC':'brc','Electrification':'bel','AEP':'ba','Routes, Pistes et OA':'bp'};
+  const l={'Education':'Éducation','Routes non classées RNC':'RNC','Routes classées RC':'RC','Electrification':'Élec.','Routes, Pistes et OA':'Pistes'};
+  return `<span class="badge ${m[s]||'be'}">${l[s]||s}</span>`;
+}
+function srcB(s){
+  const m={'INDH':'bi','FDRZM':'bf','CRO':'bc','Cofinancement':'bel'};
+  return `<span class="badge ${m[s]||'bf'}">${s||'—'}</span>`;
+}
+function tauxCell(t){
+  const v=parseFloat(t);
+  if(isNaN(v)) return '—';
+  const p=Math.min(100,v*100);
+  const c=p>=100?'#10b981':p>=75?'#3b82f6':p>=50?'#f59e0b':'#ef4444';
+  return `<div class="tcell"><div class="tbar"><div class="tfill" style="width:${p}%;background:${c}"></div></div><span class="tpct">${Math.round(p)}%</span></div>`;
+}
+function diffCell(d){
+  const v=parseFloat(d);
+  if(isNaN(v)) return '—';
+  const c=v>=0?'#10b981':'#ef4444';
+  return `<span style="color:${c};font-weight:600">${v>=0?'+':''} ${fmtM(v)}</span>`;
+}
+
+// ===== TOAST =====
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===== TAB SWITCH =====
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(e=>{
+    if((e.getAttribute('onclick')||'').includes("'"+name+"'")) e.classList.add('active');
+  });
+}
+
+// ===== DASHBOARD =====
+function ratioCard(title,num,denom,formula){
+  const n=parseFloat(num)||0,d=parseFloat(denom)||0;
+  const pct=d>0?Math.min(999,Math.round(n/d*100)):0;
+  const c=pct>=100?'#10b981':pct>=75?'#3b82f6':pct>=50?'#f59e0b':'#ef4444';
+  return `<div class="ratio-card">
+    <div class="ratio-title">${title}</div>
+    <div class="ratio-nums">
+      <span class="ratio-pct" style="color:${c}">${pct}%</span>
+      <div class="ratio-detail">${fmtM(n)}<br>${fmtM(d)}</div>
+    </div>
+    <div class="ratio-bar"><div class="ratio-fill" style="width:${Math.min(100,pct)}%;background:${c}"></div></div>
+    <div class="ratio-formula">${formula}</div>
+  </div>`;
+}
+
+function buildDashboard(){
+  const data=DB.fdrzm_indh;
+  const total=data.length;
+  const done=data.filter(r=>parseFloat(r.taux_avancement)>=1).length;
+  const sum=(arr,key)=>arr.reduce((s,r)=>{const v=parseFloat(r[key]);return s+(isNaN(v)||v<0?0:v);},0);
+
+  const tCout=sum(data,'cout');
+  const tDel=sum(data,'credits_delegues');
+  const tEng=sum(data,'credits_engages');
+  const tEmi=sum(data,'credits_emis');
+
+  const cro=DB.cro_aep_electricite;
+  const croCout=sum(cro,'cout_kdh')*1000;
+  const croDel=sum(cro,'credits_delegues')*1000;
+  const croEng=sum(cro,'credits_engages')*1000;
+  const croEmi=sum(cro,'credits_emis')*1000;
+
+  const edu=DB.education;
+  const eduCout=sum(edu,'cout_global');
+  const eduInit=sum(edu,'estimation_initiale');
+
+  const san=DB.sante;
+  const sanCout=sum(san,'cout_global');
+  const sanInit=sum(san,'estimation_initiale');
+
+  // badges
+  ['fdrzm','cro','edu','sante','rnc'].forEach(k=>{
+    const el=document.getElementById('badge-'+k);
+    if(el) el.textContent={fdrzm:DB.fdrzm_indh.length,cro:DB.cro_aep_electricite.length,edu:DB.education.length,sante:DB.sante.length,rnc:DB.rnc.length}[k];
+  });
+
+  // KPI
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi b"><div class="kpi-ico">📋</div><div class="kpi-val">${total}</div><div class="kpi-lbl">Projets FDRZM & INDH</div><div class="kpi-chg pos">✅ ${done} achevés (${Math.round(done/total*100)}%)</div></div>
+    <div class="kpi y"><div class="kpi-ico">💰</div><div class="kpi-val">${fmtM(tCout)}</div><div class="kpi-unit">DH</div><div class="kpi-lbl">Coût total FDRZM&INDH</div></div>
+    <div class="kpi g"><div class="kpi-ico">📤</div><div class="kpi-val">${fmtM(tEmi)}</div><div class="kpi-unit">DH</div><div class="kpi-lbl">Crédits émis FDRZM&INDH</div><div class="kpi-chg ${tEmi<=tDel?'pos':'neg'}">${fmtM(tEmi-tDel)} vs délégués</div></div>
+    <div class="kpi p"><div class="kpi-ico">🏗️</div><div class="kpi-val">${total+DB.cro_aep_electricite.length+DB.education.length+DB.sante.length+DB.rnc.length}</div><div class="kpi-lbl">Total tous programmes</div><div class="kpi-chg pos">CRO: ${DB.cro_aep_electricite.length} | Édu: ${DB.education.length} | Santé: ${DB.sante.length}</div></div>
+  `;
+
+  // RATIOS
+  document.getElementById('ratio-grid').innerHTML=
+    ratioCard('💳 Émis / Engagés',tEmi,tEng,'Taux de paiement des engagements')
+    +ratioCard('📑 Engagés / Délégués',tEng,tDel,'Taux d\'engagement sur délégations')
+    +ratioCard('🏦 Délégués / Coût projet',tDel,tCout,'Taux de couverture financière');
+
+  // ANALYSIS
+  const programs=[
+    {n:'FDRZM & INDH',c:'#1d6ffa',nb:data.length,cout:tCout,del:tDel,eng:tEng,emi:tEmi},
+    {n:'CRO / AEP-Élec',c:'#10b981',nb:cro.length,cout:croCout,del:croDel,eng:croEng,emi:croEmi},
+    {n:'Éducation',c:'#3b82f6',nb:edu.length,cout:eduCout,del:eduInit,eng:eduCout,emi:eduCout},
+    {n:'Santé',c:'#ef4444',nb:san.length,cout:sanCout,del:sanInit,eng:sanCout,emi:sanCout},
+  ];
+  document.getElementById('analysis-grid').innerHTML=programs.map(p=>{
+    const pe=p.cout>0?Math.min(999,Math.round(p.emi/p.cout*100)):0;
+    const c=pe>=100?'#10b981':pe>=75?'#3b82f6':pe>=50?'#f59e0b':'#ef4444';
+    return `<div class="acard">
+      <div class="ahead"><div class="adot" style="background:${p.c}"></div><div><div class="aname">${p.n}</div><div class="anb">${p.nb} projets</div></div></div>
+      <div class="arow"><span class="akey">Coût total</span><span class="aval">${fmtM(p.cout)}</span></div>
+      <div class="arow"><span class="akey">Délégués</span><span class="aval">${fmtM(p.del)}</span></div>
+      <div class="arow"><span class="akey">Engagés</span><span class="aval">${fmtM(p.eng)}</span></div>
+      <div class="arow"><span class="akey">Émis</span><span class="aval">${fmtM(p.emi)}</span></div>
+      <div class="apctrow"><div class="apctbar"><div class="apctfill" style="width:${Math.min(100,pe)}%;background:${c}"></div></div><span class="apcttxt" style="color:${c}">${pe}%</span></div>
+    </div>`;
+  }).join('');
+
+  // SECTOR CHART
+  const secs={};
+  data.forEach(r=>{const s=r.secteur||'Autre';secs[s]=(secs[s]||0)+1;});
+  const maxS=Math.max(...Object.values(secs));
+  const scols={'Education':'#3b82f6','Santé':'#ef4444','Routes non classées RNC':'#f59e0b','Routes classées RC':'#8b5cf6','Electrification':'#10b981','AEP':'#06b6d4'};
+  document.getElementById('sector-chart').innerHTML=Object.entries(secs).sort((a,b)=>b[1]-a[1]).map(([s,c])=>`
+    <div class="bar-row">
+      <div class="bar-lbl" title="${s}">${s.length>13?s.slice(0,13)+'…':s}</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${c/maxS*100}%;background:${scols[s]||'#64748b'}"><span class="bar-val">${c}</span></div></div>
+    </div>`).join('');
+
+  // DONUT
+  const fins={};
+  data.forEach(r=>{const k=r.source_financement||'?';fins[k]=(fins[k]||0)+1;});
+  const fcols=['#1d6ffa','#ef4444','#10b981','#f59e0b','#8b5cf6','#06b6d4'];
+  const fent=Object.entries(fins);
+  const ftot=fent.reduce((s,[,v])=>s+v,0);
+  let off=0;
+  const R=40,CX=55,CY=55,CIRC=2*Math.PI*R;
+  const segs=fent.map(([k,v],i)=>{
+    const p=v/ftot,d=p*CIRC,g=CIRC-d;
+    const sg=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${fcols[i%6]}" stroke-width="13" stroke-dasharray="${d} ${g}" stroke-dashoffset="${-off*CIRC}" transform="rotate(-90 ${CX} ${CY})"/>`;
+    off+=p; return sg;
+  });
+  document.getElementById('finance-chart').innerHTML=`
+    <svg width="110" height="110" viewBox="0 0 110 110">
+      <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#1e3a5f" stroke-width="13"/>
+      ${segs.join('')}
+      <text x="${CX}" y="${CY}" text-anchor="middle" dy="4" fill="#e2e8f0" font-size="13" font-weight="bold">${total}</text>
+    </svg>
+    <div class="dlegend">${fent.map(([k,v],i)=>`<div class="ditem"><div class="ddot" style="background:${fcols[i%6]}"></div>${k}: ${v}</div>`).join('')}</div>`;
+
+  // RECENT
+  document.getElementById('recent-list').innerHTML=data.slice(0,5).map(r=>{
+    const c={'Education':'#3b82f6','Santé':'#ef4444','Routes non classées RNC':'#f59e0b','Routes classées RC':'#8b5cf6','Electrification':'#10b981','AEP':'#06b6d4'}[r.secteur]||'#64748b';
+    const t=parseFloat(r.taux_avancement)||0;
+    return `<div class="ritem"><div class="rdot" style="background:${c}"></div>
+      <div class="rinfo"><div class="rtitle">${r.intitule}</div><div class="rsub">${r.commune} • ${r.annee} • ${r.source_financement} • Coût: ${fmtM(r.cout)}</div></div>
+      <div class="rprog"><div class="rbar"><div class="rfill" style="width:${Math.min(100,t*100)}%;background:${t>=1?'#10b981':t>0?'#f59e0b':'#ef4444'}"></div></div><span class="rpct">${Math.round(t*100)}%</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ===== FILTERS =====
+function initFilters(){
+  const s1=document.getElementById('f-fdrzm-sec'),s2=document.getElementById('f-fdrzm-an'),s3=document.getElementById('f-cro-sec');
+  [...new Set(DB.fdrzm_indh.map(r=>r.secteur).filter(Boolean))].sort().forEach(s=>s1.innerHTML+=`<option value="${s}">${s}</option>`);
+  [...new Set(DB.fdrzm_indh.map(r=>r.annee).filter(Boolean))].sort().forEach(y=>s2.innerHTML+=`<option value="${y}">${y}</option>`);
+  [...new Set(DB.cro_aep_electricite.map(r=>r.secteur).filter(Boolean))].sort().forEach(s=>s3.innerHTML+=`<option value="${s}">${s}</option>`);
+}
+
+// ===== GET FILTERED =====
+function getFiltered(sheet){
+  const dbKey=SMAP[sheet]||sheet;
+  let data=[...(DB[dbKey]||[])];
+  if(sheet==='fdrzm'){
+    const q=(document.getElementById('s-fdrzm')?.value||'').toLowerCase();
+    const fs=document.getElementById('f-fdrzm-sec')?.value||'';
+    const fa=document.getElementById('f-fdrzm-an')?.value||'';
+    if(q) data=data.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+    if(fs) data=data.filter(r=>r.secteur===fs);
+    if(fa) data=data.filter(r=>String(r.annee)===fa);
+  } else if(sheet==='cro'){
+    const q=(document.getElementById('s-cro')?.value||'').toLowerCase();
+    const fs=document.getElementById('f-cro-sec')?.value||'';
+    if(q) data=data.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+    if(fs) data=data.filter(r=>r.secteur===fs);
+  } else {
+    const q=(document.getElementById('s-'+sheet)?.value||'').toLowerCase();
+    if(q) data=data.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+  }
+  return data;
+}
+
+// ===== RENDER TABLE =====
+function renderT(sheet){
+  const filtered=getFiltered(sheet);
+  if(sheet==='fdrzm'||sheet==='cro'){
+    state[sheet].page=1;
+    renderPaged(sheet,filtered);
+  } else {
+    renderSimple(sheet,filtered);
+  }
+}
+
+function renderPaged(sheet,data){
+  const s=state[sheet];
+  const total=data.length;
+  const pages=Math.max(1,Math.ceil(total/s.pp));
+  s.page=Math.min(s.page,pages);
+  const slice=data.slice((s.page-1)*s.pp,s.page*s.pp);
+  const tbody=document.getElementById('tbody-'+sheet);
+  if(!tbody) return;
+
+  if(total===0){
+    tbody.innerHTML=`<tr><td colspan="11" class="empty"><div class="eico">🔍</div><div>Aucun résultat trouvé</div></td></tr>`;
+    renderPag(sheet,0,1,1); return;
+  }
+
+  if(sheet==='fdrzm'){
+    tbody.innerHTML=slice.map((r,i)=>`<tr>
+      <td class="trunc" title="${r.commune}">${r.commune||'—'}</td>
+      <td class="trunc" title="${r.intitule}">${r.intitule||'—'}</td>
+      <td>${sB(r.secteur)}</td>
+      <td>${r.annee||'—'}</td>
+      <td>${srcB(r.source_financement)}</td>
+      <td style="white-space:nowrap">${fmtM(r.cout)}</td>
+      <td style="white-space:nowrap">${fmtM(r.credits_delegues)}</td>
+      <td style="white-space:nowrap">${fmtM(r.credits_engages)}</td>
+      <td style="white-space:nowrap">${fmtM(r.credits_emis)}</td>
+      <td>${tauxCell(r.taux_avancement)}</td>
+      <td><div class="abtn">
+        <button class="bedit" onclick="openEdit('fdrzm',${(s.page-1)*s.pp+i})">✏️</button>
+        <button class="bdel" onclick="delRow('fdrzm',${(s.page-1)*s.pp+i})">🗑️</button>
+      </div></td>
+    </tr>`).join('');
+  } else if(sheet==='cro'){
+    tbody.innerHTML=slice.map((r,i)=>`<tr>
+      <td class="trunc">${r.commune||'—'}</td>
+      <td class="trunc">${r.localite||'—'}</td>
+      <td class="trunc" title="${r.intitule}">${r.intitule||'—'}</td>
+      <td>${sB(r.secteur)}</td>
+      <td>${r.annee||'—'}</td>
+      <td style="white-space:nowrap">${fmtM((parseFloat(r.cout_kdh)||0)*1000)}</td>
+      <td>${r.nb_beneficiaires||'—'}</td>
+      <td>${tauxCell(r.taux_avancement)}</td>
+      <td><div class="abtn">
+        <button class="bedit" onclick="openEdit('cro',${(s.page-1)*s.pp+i})">✏️</button>
+        <button class="bdel" onclick="delRow('cro',${(s.page-1)*s.pp+i})">🗑️</button>
+      </div></td>
+    </tr>`).join('');
+  }
+  renderPag(sheet,total,pages,s.page);
+}
+
+function renderSimple(sheet,data){
+  const tbody=document.getElementById('tbody-'+sheet);
+  if(!tbody) return;
+  const empty=`<tr><td colspan="8" class="empty"><div class="eico">🔍</div><div>Aucun résultat</div></td></tr>`;
+  if(!data.length){tbody.innerHTML=empty;return;}
+  if(sheet==='education'){
+    tbody.innerHTML=data.map((r,i)=>`<tr>
+      <td>${r.commune||'—'}</td>
+      <td class="trunc" style="max-width:260px" title="${r.intitule}">${r.intitule||'—'}</td>
+      <td>${fmtM(r.estimation_initiale)}</td>
+      <td>${fmtM(r.cout_global)}</td>
+      <td>${diffCell(r.difference)}</td>
+      <td><span class="badge be">${r.etat_avancement||'—'}</span></td>
+      <td><div class="abtn"><button class="bedit" onclick="openEdit('education',${i})">✏️</button><button class="bdel" onclick="delRow('education',${i})">🗑️</button></div></td>
+    </tr>`).join('');
+  } else if(sheet==='sante'){
+    tbody.innerHTML=data.map((r,i)=>`<tr>
+      <td>${r.annee||'—'}</td><td>${r.commune||'—'}</td>
+      <td class="trunc" style="max-width:230px" title="${r.intitule}">${r.intitule||'—'}</td>
+      <td>${fmtM(r.estimation_initiale)}</td>
+      <td>${fmtM(r.cout_global)}</td>
+      <td>${diffCell(r.difference)}</td>
+      <td><span class="badge bs">${r.etat_avancement||'—'}</span></td>
+      <td><div class="abtn"><button class="bedit" onclick="openEdit('sante',${i})">✏️</button><button class="bdel" onclick="delRow('sante',${i})">🗑️</button></div></td>
+    </tr>`).join('');
+  } else if(sheet==='rnc'){
+    tbody.innerHTML=data.map((r,i)=>`<tr>
+      <td>${r.annee||'—'}</td>
+      <td>${r.intitule||'—'}</td>
+      <td>${fmtM(r.estimation_initiale)}</td>
+      <td>${fmtM(r.cout_global)}</td>
+      <td>${diffCell(r.difference)}</td>
+      <td><span class="badge br">${r.etat_avancement||'—'}</span></td>
+      <td><div class="abtn"><button class="bedit" onclick="openEdit('rnc',${i})">✏️</button><button class="bdel" onclick="delRow('rnc',${i})">🗑️</button></div></td>
+    </tr>`).join('');
+  }
+}
+
+function renderPag(sheet,total,pages,cur){
+  const p=document.getElementById('pag-'+sheet);
+  if(!p) return;
+  let h=`<span class="pinfo">${total} entrées — Page ${cur}/${pages}</span>`;
+  h+=`<button class="pbtn" onclick="goPage('${sheet}',${cur-1})" ${cur<=1?'disabled':''}>‹</button>`;
+  for(let i=Math.max(1,cur-2);i<=Math.min(pages,cur+2);i++)
+    h+=`<button class="pbtn ${i===cur?'act':''}" onclick="goPage('${sheet}',${i})">${i}</button>`;
+  h+=`<button class="pbtn" onclick="goPage('${sheet}',${cur+1})" ${cur>=pages?'disabled':''}>›</button>`;
+  p.innerHTML=h;
+}
+
+function goPage(sheet,page){
+  const f=getFiltered(sheet);
+  const pages=Math.max(1,Math.ceil(f.length/state[sheet].pp));
+  state[sheet].page=Math.max(1,Math.min(pages,page));
+  renderPaged(sheet,f);
+}
+
+// ===== DELETE =====
+function delRow(sheet,idx){
+  if(!confirm('Supprimer cet enregistrement ?')) return;
+  const k=SMAP[sheet]||sheet;
+  DB[k].splice(idx,1);
+  renderT(sheet);
+  buildDashboard();
+  const bm={fdrzm:'fdrzm',cro:'cro',education:'edu',sante:'sante',rnc:'rnc'};
+  const el=document.getElementById('badge-'+bm[sheet]);
+  if(el) el.textContent=DB[k].length;
+  toast('✅ Supprimé');
+}
+
+// ===== MODAL =====
+const FIELDS={
+  fdrzm:[
+    {k:'commune',l:'Commune'},{k:'intitule',l:'Intitulé du projet',full:true},
+    {k:'secteur',l:'Secteur',type:'sel',opts:['Education','Santé','Routes non classées RNC','Routes classées RC','Electrification','AEP']},
+    {k:'annee',l:'Année'},{k:'maitre_ouvrage',l:"Maître d'ouvrage"},
+    {k:'source_financement',l:'Source',type:'sel',opts:['FDRZM','INDH']},
+    {k:'cout',l:'Coût (DH)'},{k:'credits_delegues',l:'Crédits délégués (DH)'},{k:'credits_engages',l:'Crédits engagés (DH)'},{k:'credits_emis',l:'Crédits émis (DH)'},
+    {k:'date_demarrage',l:'Date démarrage',type:'date'},{k:'date_fin',l:'Date fin',type:'date'},
+    {k:'marche_no',l:'Marché N°'},{k:'taux_avancement',l:'Taux avancement (0 à 1)'},
+    {k:'observations',l:'Observations',full:true}
+  ],
+  cro:[
+    {k:'commune',l:'Commune'},{k:'localite',l:'Localité'},
+    {k:'intitule',l:'Intitulé',full:true},{k:'consistance',l:'Consistance'},
+    {k:'secteur',l:'Secteur',type:'sel',opts:['Electricité','AEP','Routes, Pistes et OA']},
+    {k:'annee',l:'Année'},{k:'maitre_ouvrage',l:"Maître d'ouvrage"},{k:'source_financement',l:'Source'},
+    {k:'cout_kdh',l:'Coût (KDH)'},{k:'nb_beneficiaires',l:'Nb bénéficiaires'},
+    {k:'credits_delegues',l:'Crédits délégués'},{k:'credits_engages',l:'Crédits engagés'},{k:'credits_emis',l:'Crédits émis'},
+    {k:'taux_avancement',l:'Taux avancement',},{k:'observations',l:'Observations',full:true}
+  ],
+  education:[
+    {k:'commune',l:'Commune'},{k:'intitule',l:'Intitulé',full:true},
+    {k:'estimation_initiale',l:'Estimation initiale (DH)'},{k:'cout_global',l:'Coût global (DH)'},
+    {k:'difference',l:'Différence (DH)'},{k:'etat_avancement',l:"État d'avancement"}
+  ],
+  sante:[
+    {k:'annee',l:'Année'},{k:'commune',l:'Commune'},{k:'intitule',l:'Intitulé',full:true},
+    {k:'estimation_initiale',l:'Estimation initiale (DH)'},{k:'cout_global',l:'Coût global (DH)'},
+    {k:'difference',l:'Différence (DH)'},{k:'etat_avancement',l:"État d'avancement"}
+  ],
+  rnc:[
+    {k:'annee',l:'Année'},{k:'intitule',l:'Intitulé',full:true},
+    {k:'estimation_initiale',l:'Estimation initiale (DH)'},{k:'cout_global',l:'Coût global (DH)'},
+    {k:'difference',l:'Différence (DH)'},{k:'etat_avancement',l:"État d'avancement"}
+  ]
+};
+
+let curModal={sheet:null,idx:null};
+
+function buildForm(sheet,data){
+  const fs=FIELDS[sheet]||[];
+  return `<div class="fgrid">${fs.map(f=>{
+    const v=data?String(data[f.k]||''): '';
+    let inp;
+    if(f.type==='sel') inp=`<select class="finp" name="${f.k}"><option value="">—</option>${f.opts.map(o=>`<option${v===o?' selected':''} value="${o}">${o}</option>`).join('')}</select>`;
+    else if(f.type==='date') inp=`<input class="finp" type="date" name="${f.k}" value="${v}">`;
+    else inp=`<input class="finp" type="text" name="${f.k}" value="${v.replace(/"/g,'&quot;')}">`;
+    return `<div class="fg${f.full?' full':''}" ><label class="flbl">${f.l}</label>${inp}</div>`;
+  }).join('')}</div>
+  <div class="facts"><button class="bcancel" onclick="closeModal()">Annuler</button><button class="bsave" onclick="saveModal()">💾 Enregistrer</button></div>`;
+}
+
+function openAdd(tab){
+  curModal={sheet:tab,idx:null};
+  document.getElementById('mtitle').textContent='Ajouter un enregistrement';
+  document.getElementById('mbody').innerHTML=buildForm(tab,null);
+  document.getElementById('moverlay').classList.add('open');
+}
+function openEdit(tab,idx){
+  const k=SMAP[tab]; const data=DB[k][idx];
+  curModal={sheet:tab,idx};
+  document.getElementById('mtitle').textContent='Modifier l\'enregistrement';
+  document.getElementById('mbody').innerHTML=buildForm(tab,data);
+  document.getElementById('moverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('moverlay').classList.remove('open');}
+
+function saveModal(){
+  const {sheet,idx}=curModal;
+  const k=SMAP[sheet];
+  const obj={};
+  document.querySelectorAll('#mbody .finp').forEach(i=>{obj[i.name]=i.value;});
+  if(idx===null){DB[k].unshift(obj);toast('✅ Ajouté avec succès');}
+  else{DB[k][idx]=obj;toast('✅ Modifié avec succès');}
+  closeModal();
+  renderT(sheet);
+  buildDashboard();
+  const bm={fdrzm:'fdrzm',cro:'cro',education:'edu',sante:'sante',rnc:'rnc'};
+  const el=document.getElementById('badge-'+bm[sheet]);
+  if(el) el.textContent=DB[k].length;
+}
+
+document.getElementById('moverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ===== INIT (after DOM ready) =====
+window.addEventListener('DOMContentLoaded', function(){
+  initFilters();
+  buildDashboard();
+  renderT('fdrzm');
+  renderT('cro');
+  renderT('education');
+  renderT('sante');
+  renderT('rnc');
+});
+</script>
+</body>
+</html>
